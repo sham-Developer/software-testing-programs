@@ -19,6 +19,8 @@ th{background:var(--sandal)}
 tbody tr:nth-child(even){background:var(--milk)}
 button{background:#EBDCBD;color:var(--text);border:1px solid #D9C49C;border-radius:6px;padding:8px 16px;cursor:pointer}
 button:hover{background:#E3D0A9}
+.lang-toggle{margin-top:12px;display:inline-flex;gap:8px}
+.lang-toggle button.active{background:var(--dark);color:#fff;border-color:var(--dark)}
 .popup{display:none;position:fixed;inset:0;background:rgba(59,43,24,.6);padding:16px;align-items:center;justify-content:center}
 .popup.show{display:flex}
 .card{background:var(--milk);border:3px solid var(--sandal);border-radius:12px;width:100%;max-width:700px;max-height:90vh;overflow:auto;padding:16px}
@@ -29,8 +31,12 @@ pre{background:var(--sandal);padding:14px;border-radius:8px;overflow:auto;font:1
 </head>
 <body>
 <header>
-  <h1>Apache JMeter – Groovy Programs</h1>
-  <p>Thread Group → JSR223 Sampler → Language: Groovy → Run → View Results Tree</p>
+  <h1 id="page-title">Apache JMeter – Groovy Programs</h1>
+  <p id="page-sub">Thread Group → JSR223 Sampler → Language: Groovy → Run → View Results Tree</p>
+  <div class="lang-toggle">
+    <button id="btn-groovy" class="active">Groovy</button>
+    <button id="btn-beanshell">BeanShell</button>
+  </div>
 </header>
 
 <main>
@@ -172,28 +178,161 @@ SampleResult.setResponseData(result, "UTF-8")
 SampleResult.setSuccessful(status.contains("Installed"))
 </script>
 
+<!-- BeanShell Programs -->
+
+<!-- Program 3 (BeanShell) -->
+<script type="text/plain" class="prog-bs" data-title="Boundary Value Analysis" data-out="PASS: Eligible">
+int age = 18;
+String msg = (age >= 18 && age <= 60) ? "PASS: Eligible" : "FAIL: Not Eligible";
+
+SampleResult.setResponseData(msg, "UTF-8");
+SampleResult.setSuccessful(true);
+</script>
+
+<!-- Program 4 (BeanShell) -->
+<script type="text/plain" class="prog-bs" data-title="Student Grade Verification" data-out="Grade: A">
+int marks = 90;
+String result;
+
+if (marks < 0 || marks > 100)
+    result = "Invalid Marks";
+else if (marks >= 90)
+    result = "Grade: A";
+else if (marks >= 75)
+    result = "Grade: B";
+else if (marks >= 50)
+    result = "Grade: C";
+else
+    result = "Grade: Fail";
+
+SampleResult.setResponseData(result, "UTF-8");
+SampleResult.setSuccessful(true);
+</script>
+
+<!-- Program 5 (BeanShell) -->
+<script type="text/plain" class="prog-bs" data-title="Debug Sampler" data-out="(random id)
+(age 18 to 60)">
+String id = "" + Math.random();
+int age = 18 + (int)(Math.random() * 43);
+
+vars.put("id", id);
+vars.put("age", "" + age);
+
+SampleResult.setResponseData(id + "\n" + age, "UTF-8");
+SampleResult.setSuccessful(true);
+</script>
+
+<!-- Program 6 (BeanShell) -->
+<script type="text/plain" class="prog-bs" data-title="Arithmetic Exception" data-out="Runtime Error: java.lang.ArithmeticException: Division by zero">
+int a = 20, b = 0;
+
+try {
+    SampleResult.setResponseData("Result = " + (a / b), "UTF-8");
+    SampleResult.setSuccessful(true);
+} catch (Exception e) {
+    SampleResult.setResponseData("Runtime Error: " + e, "UTF-8");
+    SampleResult.setSuccessful(false);
+}
+</script>
+
+<!-- Program 7 (BeanShell) -->
+<script type="text/plain" class="prog-bs" data-title="Test Suite Evaluation" data-out="Sum: 30 | Time: 1200 ns
+Sum: 0 | Time: 900 ns
+Sum: 300 | Time: 800 ns
+Sum: 30 | Time: 700 ns
+(Time changes on each run.)">
+String calc(int a, int b) {
+    long t = System.nanoTime();
+    int sum = a + b;
+    return "Sum: " + sum + " | Time: " + (System.nanoTime() - t) + " ns\n";
+}
+
+String output = "";
+output += calc(10, 20);
+output += calc(-5, 5);
+output += calc(100, 200);
+output += calc(15, 15);
+
+SampleResult.setResponseData(output, "UTF-8");
+SampleResult.setSuccessful(true);
+</script>
+
+<!-- Program 8 (BeanShell) -->
+<script type="text/plain" class="prog-bs" data-title="Result Analysis" data-out="TC1: PASS
+TC2: PASS
+TC3: PASS">
+int max(int a, int b) {
+    return a > b ? a : b;
+}
+
+String test(int a, int b, int expected) {
+    return max(a, b) == expected ? "PASS" : "FAIL";
+}
+
+String output = "";
+output += "TC1: " + test(10, 20, 20) + "\n";
+output += "TC2: " + test(50, 30, 50) + "\n";
+output += "TC3: " + test(-5, -2, -2);
+
+SampleResult.setResponseData(output, "UTF-8");
+SampleResult.setSuccessful(true);
+</script>
+
+<!-- Program 9 (BeanShell) -->
+<script type="text/plain" class="prog-bs" data-title="Acceptance Testing" data-out="Acceptance Test Passed">
+String title = "Google";
+String result = title.contains("Google") ? "Acceptance Test Passed" : "Acceptance Test Failed";
+
+SampleResult.setResponseData(result, "UTF-8");
+SampleResult.setSuccessful(title.contains("Google"));
+</script>
+
+<!-- Program 10 (BeanShell) -->
+<script type="text/plain" class="prog-bs" data-title="Installation Testing" data-out="Installation Test Passed">
+String status = "Google Chrome Installed";
+String result = status.contains("Installed") ? "Installation Test Passed" : "Installation Test Failed";
+
+SampleResult.setResponseData(result, "UTF-8");
+SampleResult.setSuccessful(status.contains("Installed"));
+</script>
+
 <script>
 const $ = id => document.getElementById(id);
 
-document.querySelectorAll(".prog").forEach((p, i) => {
-  const row = $("list").insertRow();
-  row.insertCell().textContent = i + 3;
-  row.insertCell().textContent = p.dataset.title;
-  const btn = document.createElement("button");
-  btn.textContent = "View";
-  btn.onclick = () => {
-    $("title").textContent = (i + 3) + ". " + p.dataset.title;
-    $("code").textContent = p.textContent.trim();
-    $("out").textContent = p.dataset.out;
-    $("copy").textContent = "Copy Code";
-    $("popup").classList.add("show");
-  };
-  const cp = document.createElement("button");
-  cp.textContent = "Copy";
-  cp.style.marginLeft = "8px";
-  cp.onclick = () => copyText(p.textContent.trim(), cp, "Copy");
-  row.insertCell().append(btn, cp);
-});
+function renderList(mode) {
+  const isBS = mode === "beanshell";
+  $("list").innerHTML = "";
+  $("btn-groovy").classList.toggle("active", !isBS);
+  $("btn-beanshell").classList.toggle("active", isBS);
+  $("page-title").textContent = isBS ? "Apache JMeter – BeanShell Programs" : "Apache JMeter – Groovy Programs";
+  $("page-sub").textContent = isBS
+    ? "Thread Group → BeanShell Sampler → Run → View Results Tree"
+    : "Thread Group → JSR223 Sampler → Language: Groovy → Run → View Results Tree";
+
+  document.querySelectorAll(isBS ? ".prog-bs" : ".prog").forEach((p, i) => {
+    const row = $("list").insertRow();
+    row.insertCell().textContent = i + 3;
+    row.insertCell().textContent = p.dataset.title;
+    const btn = document.createElement("button");
+    btn.textContent = "View";
+    btn.onclick = () => {
+      $("title").textContent = (i + 3) + ". " + p.dataset.title;
+      $("code").textContent = p.textContent.trim();
+      $("out").textContent = p.dataset.out;
+      $("copy").textContent = "Copy Code";
+      $("popup").classList.add("show");
+    };
+    const cp = document.createElement("button");
+    cp.textContent = "Copy";
+    cp.style.marginLeft = "8px";
+    cp.onclick = () => copyText(p.textContent.trim(), cp, "Copy");
+    row.insertCell().append(btn, cp);
+  });
+}
+
+$("btn-groovy").onclick = () => renderList("groovy");
+$("btn-beanshell").onclick = () => renderList("beanshell");
+renderList("groovy");
 
 const close = () => $("popup").classList.remove("show");
 $("close").onclick = close;
