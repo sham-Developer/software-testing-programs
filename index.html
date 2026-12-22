@@ -36,6 +36,7 @@ pre{background:var(--sandal);padding:14px;border-radius:8px;overflow:auto;font:1
   <div class="lang-toggle">
     <button id="btn-groovy" class="active">Groovy</button>
     <button id="btn-beanshell">BeanShell</button>
+    <button id="btn-download">Download All (.txt)</button>
   </div>
 </header>
 
@@ -299,7 +300,10 @@ SampleResult.setSuccessful(status.contains("Installed"));
 <script>
 const $ = id => document.getElementById(id);
 
+let currentMode = "groovy";
+
 function renderList(mode) {
+  currentMode = mode;
   const isBS = mode === "beanshell";
   $("list").innerHTML = "";
   $("btn-groovy").classList.toggle("active", !isBS);
@@ -332,6 +336,34 @@ function renderList(mode) {
 
 $("btn-groovy").onclick = () => renderList("groovy");
 $("btn-beanshell").onclick = () => renderList("beanshell");
+$("btn-download").onclick = () => {
+  const isBS = currentMode === "beanshell";
+  const parts = [
+    $("page-title").textContent,
+    $("page-sub").textContent,
+    "=".repeat(60),
+    ""
+  ];
+  document.querySelectorAll(isBS ? ".prog-bs" : ".prog").forEach((p, i) => {
+    parts.push(`${i + 3}. ${p.dataset.title}`);
+    parts.push("-".repeat(40));
+    parts.push(p.textContent.trim());
+    parts.push("");
+    parts.push("Output:");
+    parts.push(p.dataset.out);
+    parts.push("");
+    parts.push("=".repeat(60));
+    parts.push("");
+  });
+  const blob = new Blob([parts.join("\r\n")], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = isBS ? "jmeter-beanshell-programs.txt" : "jmeter-groovy-programs.txt";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(a.href);
+};
 renderList("groovy");
 
 const close = () => $("popup").classList.remove("show");
