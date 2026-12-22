@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JMeter Groovy Programs</title>
+<style>
+:root{--milk:#FDFBF4;--sandal:#F4EBDA;--dark:#A68257;--text:#3B2B18}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--milk);color:var(--text)}
+header{background:var(--sandal);text-align:center;padding:20px 16px}
+h1{margin:0;font-size:24px}
+main{max-width:800px;margin:20px auto;padding:0 16px}
+.box{border:2px solid var(--sandal);border-radius:10px;overflow:hidden;background:#fff}
+table{width:100%;border-collapse:collapse}
+td:last-child{white-space:nowrap}
+th,td{padding:12px;text-align:left;border-bottom:1px solid var(--sandal)}
+th{background:var(--sandal)}
+tbody tr:nth-child(even){background:var(--milk)}
+button{background:#EBDCBD;color:var(--text);border:1px solid #D9C49C;border-radius:6px;padding:8px 16px;cursor:pointer}
+button:hover{background:#E3D0A9}
+.popup{display:none;position:fixed;inset:0;background:rgba(59,43,24,.6);padding:16px;align-items:center;justify-content:center}
+.popup.show{display:flex}
+.card{background:var(--milk);border:3px solid var(--sandal);border-radius:12px;width:100%;max-width:700px;max-height:90vh;overflow:auto;padding:16px}
+.card h2{margin:0 0 10px;font-size:19px}
+pre{background:var(--sandal);padding:14px;border-radius:8px;overflow:auto;font:14px/1.5 Consolas,monospace;white-space:pre}
+.btns{display:flex;gap:10px;justify-content:flex-end}
+</style>
+</head>
+<body>
+<header>
+  <h1>Apache JMeter – Groovy Programs</h1>
+  <p>Thread Group → JSR223 Sampler → Language: Groovy → Run → View Results Tree</p>
+</header>
+
+<main>
+  <div class="box">
+    <table>
+      <thead><tr><th>No.</th><th>Program</th><th>Code</th></tr></thead>
+      <tbody id="list"></tbody>
+    </table>
+  </div>
+</main>
+
+<div class="popup" id="popup">
+  <div class="card">
+    <h2 id="title"></h2>
+    <pre id="code"></pre>
+    <strong>Output</strong>
+    <pre id="out"></pre>
+    <div class="btns">
+      <button id="copy">Copy Code</button>
+      <button id="close">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Program 3 -->
+<script type="text/plain" class="prog" data-title="Boundary Value Analysis" data-out="PASS: Eligible">
+int age = 18
+
+if (age >= 18 && age <= 60) {
+    SampleResult.setResponseData("PASS: Eligible", "UTF-8")
+} else {
+    SampleResult.setResponseData("FAIL: Not Eligible", "UTF-8")
+}
+
+SampleResult.setSuccessful(true)
+</script>
+
+<!-- Program 4 -->
+<script type="text/plain" class="prog" data-title="Student Grade Verification" data-out="Grade: A">
+int marks = 90
+
+if (marks < 0 || marks > 100)
+    result = "Invalid Marks"
+else if (marks >= 90)
+    result = "Grade: A"
+else if (marks >= 75)
+    result = "Grade: B"
+else if (marks >= 50)
+    result = "Grade: C"
+else
+    result = "Grade: Fail"
+
+SampleResult.setResponseData(result, "UTF-8")
+SampleResult.setSuccessful(true)
+</script>
+
+<!-- Program 5 -->
+<script type="text/plain" class="prog" data-title="Debug Sampler" data-out="ID: (unique value)
+Age: (18 to 60)">
+def id = UUID.randomUUID().toString()
+def age = new Random().nextInt(43) + 18
+
+vars.put("customer_id", id)
+vars.put("customer_age", "$age")
+
+SampleResult.setResponseData("ID: $id\nAge: $age", "UTF-8")
+SampleResult.setSuccessful(true)
+</script>
+
+<!-- Program 6 -->
+<script type="text/plain" class="prog" data-title="Arithmetic Exception" data-out="Runtime Error: java.lang.ArithmeticException: Division by zero">
+int a = 20, b = 0
+
+try {
+    SampleResult.setResponseData("Result = ${a / b}", "UTF-8")
+    SampleResult.setSuccessful(true)
+} catch (Exception e) {
+    SampleResult.setResponseData("Runtime Error: " + e, "UTF-8")
+    SampleResult.setSuccessful(false)
+}
+</script>
+
+<!-- Program 7 -->
+<script type="text/plain" class="prog" data-title="Test Suite Evaluation" data-out="Sum: 30 | Time: 1200 ns
+Sum: 0 | Time: 900 ns
+Sum: 300 | Time: 800 ns
+Sum: 30 | Time: 700 ns
+(Time changes on each run.)">
+def calc(a, b) {
+    long t = System.nanoTime()
+    int sum = a + b
+    return "Sum: $sum | Time: ${System.nanoTime()-t} ns\n"
+}
+
+String output = ""
+output += calc(10, 20)
+output += calc(-5, 5)
+output += calc(100, 200)
+output += calc(15, 15)
+
+SampleResult.setResponseData(output, "UTF-8")
+SampleResult.setSuccessful(true)
+</script>
+
+<!-- Program 8 -->
+<script type="text/plain" class="prog" data-title="Result Analysis" data-out="TC1: PASS
+TC2: PASS
+TC3: PASS">
+def max(a, b) { a > b ? a : b }
+
+def test(a, b, expected) {
+    return max(a, b) == expected ? "PASS" : "FAIL"
+}
+
+String output = ""
+output += "TC1: " + test(10, 20, 20) + "\n"
+output += "TC2: " + test(50, 30, 50) + "\n"
+output += "TC3: " + test(-5, -2, -2)
+
+SampleResult.setResponseData(output, "UTF-8")
+SampleResult.setSuccessful(true)
+</script>
+
+<!-- Program 9 -->
+<script type="text/plain" class="prog" data-title="Acceptance Testing" data-out="Acceptance Test Passed">
+def title = "Google"
+def result = title.contains("Google") ? "Acceptance Test Passed" : "Acceptance Test Failed"
+
+SampleResult.setResponseData(result, "UTF-8")
+SampleResult.setSuccessful(title.contains("Google"))
+</script>
+
+<!-- Program 10 -->
+<script type="text/plain" class="prog" data-title="Installation Testing" data-out="Installation Test Passed">
+def status = "Google Chrome Installed"
+def result = status.contains("Installed") ? "Installation Test Passed" : "Installation Test Failed"
+
+SampleResult.setResponseData(result, "UTF-8")
+SampleResult.setSuccessful(status.contains("Installed"))
+</script>
+
+<script>
+const $ = id => document.getElementById(id);
+
+document.querySelectorAll(".prog").forEach((p, i) => {
+  const row = $("list").insertRow();
+  row.insertCell().textContent = i + 3;
+  row.insertCell().textContent = p.dataset.title;
+  const btn = document.createElement("button");
+  btn.textContent = "View";
+  btn.onclick = () => {
+    $("title").textContent = (i + 3) + ". " + p.dataset.title;
+    $("code").textContent = p.textContent.trim();
+    $("out").textContent = p.dataset.out;
+    $("copy").textContent = "Copy Code";
+    $("popup").classList.add("show");
+  };
+  const cp = document.createElement("button");
+  cp.textContent = "Copy";
+  cp.style.marginLeft = "8px";
+  cp.onclick = () => copyText(p.textContent.trim(), cp, "Copy");
+  row.insertCell().append(btn, cp);
+});
+
+const close = () => $("popup").classList.remove("show");
+$("close").onclick = close;
+$("popup").onclick = e => { if (e.target === $("popup")) close(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+
+function copyText(text, button, label) {
+  const done = ok => {
+    button.textContent = ok ? "Copied!" : "Copy failed";
+    setTimeout(() => button.textContent = label, 1500);
+  };
+  const oldCopy = () => {
+    const t = document.createElement("textarea");
+    t.value = text;
+    document.body.appendChild(t);
+    t.select();
+    const ok = document.execCommand("copy");
+    t.remove();
+    done(ok);
+  };
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => done(true)).catch(oldCopy);
+  } else {
+    oldCopy();
+  }
+}
+
+$("copy").onclick = () => copyText($("code").textContent, $("copy"), "Copy Code");
+</script>
+</body>
+</html>
